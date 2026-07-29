@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nova365 – Business Control Suite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-strong: #0ea5e9;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --card: #020617;
+      --border: #1f2937;
+      --radius: 14px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.85);
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 40%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* 3D background */
+    .bg-orbit {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.12) 0, transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(129, 140, 248, 0.18) 0, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(34, 197, 94, 0.12) 0, transparent 50%);
+      filter: blur(4px);
+    }
+
+    .bg-orbit::before,
+    .bg-orbit::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.9);
+      animation: orbit 26s linear infinite;
+    }
+
+    .bg-orbit::before {
+      width: 520px;
+      height: 520px;
+      top: -120px;
+      left: -80px;
+    }
+
+    .bg-orbit::after {
+      width: 420px;
+      height: 420px;
+      bottom: -140px;
+      right: -40px;
+      animation-duration: 32s;
+    }
+
+    @keyframes orbit {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(20px, -10px, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(360deg);
+      }
+    }
+
+    /* Layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1320px;
+      width: 100%;
+      height: 100vh;
+      margin: 0 auto;
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.96),
+        rgba(15, 23, 42, 0.98)
+      );
+      border-radius: 0;
+      box-shadow: var(--shadow-soft);
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+      border-right: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        border-radius: 0;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #000 100%);
+      border-right: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        border-right: none;
+        border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: conic-gradient(
+        from 180deg,
+        #38bdf8,
+        #22c55e,
+        #a855f7,
+        #38bdf8
+      );
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 14px 30px rgba(8, 47, 73, 0.9);
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #0f172a 0, #020617 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .nav {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-top: 0;
+      }
+    }
+
+    .nav-section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-button {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .nav-button-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .nav-button span {
+      white-space: nowrap;
+    }
+
+    .nav-button:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .nav-button.active {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .nav-button.active .nav-button-icon {
+      background: rgba(8, 47, 73, 0.9);
+      color: var(--accent-strong);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .sidebar-footer {
+        display: none;
+      }
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0b1120;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .user-name {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .user-role {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(22, 163, 74, 0.4);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    /* Main */
+    .main {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .main-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .main-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-title-badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-strong);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .main-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .main-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), color var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #0b1120;
+      box-shadow: 0 10px 24px rgba(8, 47, 73, 0.9);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(8, 47, 73, 0.95);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text);
+    }
+
+    .btn-icon {
+      font-size: 0.9rem;
+    }
+
+    /* Content */
+    .content {
+      flex: 1;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .content-top {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .content-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #000 100%);
+      border-radius: var(--radius);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.9);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(8, 47, 73, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-body {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    /* Dashboard metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 10px;
+      padding: 8px 9px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .metric-trend {
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-trend.up {
+      color: var(--success);
+    }
+
+    .metric-trend.down {
+      color: var(--danger);
+    }
+
+    .metric-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      background: radial-gradient(circle at top right, #0ea5e9 0, transparent 55%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    /* Right card: quick actions */
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .chip-icon {
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .chip:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom content: main module */
+    .content-bottom {
+      background: transparent;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.9);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .module-header {
+      padding: 10px 12px;
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .module-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .module-title-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(8, 47, 73, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .module-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .module-body {
+      flex: 1;
+      background: rgba(2, 6, 23, 0.98);
+      padding: 10px 12px;
+      overflow: auto;
+    }
+
+    /* Tables */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .table thead {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .table th,
+    .table td {
+      padding: 6px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .table th {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .table tr:hover td {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .badge-success {
+      color: var(--success);
+      border-color: rgba(22, 163, 74, 0.5);
+      background: rgba(22, 163, 74, 0.12);
+    }
+
+    .badge-warning {
+      color: #facc15;
+      border-color: rgba(234, 179, 8, 0.5);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .badge-danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .badge-info {
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+    }
+
+    .form-label {
+      color: var(--muted);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      border-radius: 999px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    .form-textarea {
+      border-radius: 10px;
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .helper-text {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Analytics */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.4fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-placeholder {
+      height: 160px;
+      border-radius: 10px;
+      border: 1px dashed rgba(55, 65, 81, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), #020617);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .timeline-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(56, 189, 248, 0.7);
+      background: rgba(8, 47, 73, 0.9);
+      margin-top: 3px;
+    }
+
+    .timeline-content {
+      flex: 1;
+    }
+
+    .timeline-title {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .timeline-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 999px;
+      padding: 8px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.95);
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-strong);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--transition-med), transform var(--transition-med);
+      z-index: 10;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(8, 47, 73, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--accent-strong);
+    }
+
+    .toast-close {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbit"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <div class="brand-logo-inner">N</div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Nova365</div>
+          <div class="brand-subtitle">Business Control Suite</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-section">
+          <div class="nav-section-label">Panel</div>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <button class="nav-button active" data-module="dashboard">
+                <div class="nav-button-icon">📊</div>
+                <span>Dashboard</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-label">Gestión</div>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <button class="nav-button" data-module="crm">
+                <div class="nav-button-icon">👥</div>
+                <span>Clientes (CRM)</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-button" data-module="projects">
+                <div class="nav-button-icon">📁</div>
+                <span>Proyectos</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-button" data-module="inventory">
+                <div class="nav-button-icon">📦</div>
+                <span>Inventario</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-button" data-module="tasks">
+                <div class="nav-button-icon">✅</div>
+                <span>Tareas</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-button" data-module="analytics">
+                <div class="nav-button-icon">📈</div>
+                <span>Analytics</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">L</div>
+          <div class="user-info">
+            <div class="user-name">Luis Alonso</div>
+            <div class="user-role">Admin & Auditor</div>
+          </div>
+        </div>
+        <div class="status-pill">
+          <div class="status-dot"></div>
+          <span>Workspace sincronizado (local)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="main-header">
+        <div class="main-title-block">
+          <div class="main-title">
+            Control central de empresa
+            <span class="main-title-badge">Modo demo avanzado</span>
+          </div>
+          <div class="main-subtitle">
+            ERP ligero con CRM, proyectos, inventario, tareas y analytics — todo en una sola página.
+          </div>
+        </div>
+        <div class="main-actions">
+          <button class="btn btn-ghost" id="btn-export">
+            <span class="btn-icon">⬇️</span>
+            <span>Exportar datos (JSON)</span>
+          </button>
+          <button class="btn btn-primary" id="btn-reset">
+            <span class="btn-icon">⚡</span>
+            <span>Reset demo</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- Top cards -->
+        <div class="content-top">
+          <!-- Dashboard summary -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">📊</div>
+                  Resumen ejecutivo
+                </div>
+                <div class="card-subtitle">
+                  Métricas clave calculadas en tiempo real según tus datos locales.
+                </div>
+              </div>
+              <div class="pill">
+                <div class="pill-dot"></div>
+                <span>IA ligera de negocio (simulada)</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Clientes activos</div>
+                  <div class="metric-value" id="metric-clients">0</div>
+                  <div class="metric-trend up" id="metric-clients-trend">
+                    <span>▲</span><span>+0 este mes</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Proyectos en curso</div>
+                  <div class="metric-value" id="metric-projects">0</div>
+                  <div class="metric-trend up" id="metric-projects-trend">
+                    <span>▲</span><span>+0 este mes</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Stock crítico</div>
+                  <div class="metric-value" id="metric-stock-critical">0</div>
+                  <div class="metric-trend down" id="metric-stock-trend">
+                    <span>▼</span><span>0 ítems por debajo del mínimo</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Tareas pendientes hoy</div>
+                  <div class="metric-value" id="metric-tasks-today">0</div>
+                  <div class="metric-trend up" id="metric-tasks-trend">
+                    <span>⚡</span><span>Prioriza las tareas críticas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">⚙️</div>
+                  Acciones rápidas
+                </div>
+                <div class="card-subtitle">
+                  Navega entre módulos y crea registros sin salir del panel.
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <div class="quick-actions-row">
+                  <button class="chip" data-module="crm">
+                    <span class="chip-icon">➕</span>
+                    <span>Nuevo cliente</span>
+                  </button>
+                  <button class="chip" data-module="projects">
+                    <span class="chip-icon">🧩</span>
+                    <span>Nuevo proyecto</span>
+                  </button>
+                  <button class="chip" data-module="inventory">
+                    <span class="chip-icon">📦</span>
+                    <span>Nuevo producto</span>
+                  </button>
+                  <button class="chip" data-module="tasks">
+                    <span class="chip-icon">✅</span>
+                    <span>Nueva tarea</span>
+                  </button>
+                </div>
+                <div class="helper-text">
+                  Todo se guarda en <strong>localStorage</strong>, así que tus datos de demo se mantienen en este navegador.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: module content -->
+        <div class="content-bottom">
+          <div class="module-header">
+            <div class="module-title">
+              <div class="module-title-icon" id="module-icon">📊</div>
+              <span id="module-title-text">Dashboard general</span>
+            </div>
+            <div class="module-controls">
+              <button class="btn btn-ghost" id="btn-module-help">
+                <span class="btn-icon">❓</span>
+                <span>Ayuda contextual</span>
+              </button>
+            </div>
+          </div>
+          <div class="module-body" id="module-body">
+            <!-- Contenido dinámico -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">✨</div>
+    <div class="toast-message" id="toast-message">Acción realizada correctamente.</div>
+    <button class="toast-close" id="toast-close">✕</button>
+  </div>
+
+  <script>
+    // --- Data model & storage ---
+    const STORAGE_KEY = "nova365-demo-data";
+
+    const defaultData = {
+      clients: [
+        {
+          id: 1,
+          name: "MultidigitalCR",
+          segment: "Tecnología",
+          email: "contacto@multidigitalcr.com",
+          phone: "+506 8888-0000",
+          status: "Activo",
+          value: 25000,
+        },
+        {
+          id: 2,
+          name: "Grupo VMA",
+          segment: "Servicios",
+          email: "info@grupovma.com",
+          phone: "+506 7000-1234",
+          status: "Activo",
+          value: 18000,
+        },
+      ],
+      projects: [
+        {
+          id: 1,
+          name: "Implementación ERP ligero",
+          client: "MultidigitalCR",
+          status: "En curso",
+          budget: 15000,
+          progress: 65,
+        },
+        {
+          id: 2,
+          name: "Auditoría interna 2026",
+          client: "Grupo VMA",
+          status: "Planificado",
+          budget: 8000,
+          progress: 20,
+        },
+      ],
+      inventory: [
+        {
+          id: 1,
+          name: "Licencia ERP Nova365",
+          sku: "ERP-NOVA-001",
+          stock: 12,
+          minStock: 5,
+          status: "OK",
+        },
+        {
+          id: 2,
+          name: "Consultoría horas",
+          sku: "CONS-HR-010",
+          stock: 3,
+          minStock: 10,
+          status: "Crítico",
+        },
+      ],
+      tasks: [
+        {
+          id: 1,
+          title: "Revisión de flujo contable",
+          module: "Proyectos",
+          dueDate: new Date().toISOString().slice(0, 10),
+          priority: "Alta",
+          status: "Pendiente",
+        },
+        {
+          id: 2,
+          title: "Seguimiento a cliente MultidigitalCR",
+          module: "CRM",
+          dueDate: new Date().toISOString().slice(0, 10),
+          priority: "Media",
+          status: "Pendiente",
+        },
+      ],
+      analytics: {
+        revenueThisMonth: 32000,
+        revenueLastMonth: 28000,
+        newClientsThisMonth: 3,
+        newClientsLastMonth: 2,
+      },
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultData), ...parsed };
+      } catch (e) {
+        console.warn("Error loading data, using defaults", e);
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn("Error saving data", e);
+      }
+    }
+
+    let state = loadData();
+
+    // --- Toast ---
+    const toastEl = document.getElementById("toast");
+    const toastMsgEl = document.getElementById("toast-message");
+    const toastCloseEl = document.getElementById("toast-close");
+    let toastTimeout = null;
+
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.add("visible");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 3200);
+    }
+
+    toastCloseEl.addEventListener("click", () => {
+      toastEl.classList.remove("visible");
+      if (toastTimeout) clearTimeout(toastTimeout);
+    });
+
+    // --- Metrics ---
+    function updateMetrics() {
+      const clientsCount = state.clients.length;
+      const projectsCount = state.projects.length;
+      const stockCritical = state.inventory.filter(
+        (item) => item.stock < item.minStock
+      ).length;
+      const today = new Date().toISOString().slice(0, 10);
+      const tasksToday = state.tasks.filter(
+        (task) => task.dueDate === today && task.status === "Pendiente"
+      ).length;
+
+      document.getElementById("metric-clients").textContent = clientsCount;
+      document.getElementById("metric-projects").textContent = projectsCount;
+      document.getElementById("metric-stock-critical").textContent = stockCritical;
+      document.getElementById("metric-tasks-today").textContent = tasksToday;
+
+      document.getElementById("metric-clients-trend").innerHTML =
+        `<span>▲</span><span>+${Math.max(
+          0,
+          state.analytics.newClientsThisMonth - state.analytics.newClientsLastMonth
+        )} este mes</span>`;
+
+      document.getElementById("metric-projects-trend").innerHTML =
+        `<span>▲</span><span>${projectsCount} activos</span>`;
+
+      document.getElementById("metric-stock-trend").innerHTML =
+        `<span>▼</span><span>${stockCritical} ítems por debajo del mínimo</span>`;
+
+      document.getElementById("metric-tasks-trend").innerHTML =
+        `<span>⚡</span><span>${tasksToday} tareas para hoy</span>`;
+    }
+
+    // --- Module rendering ---
+    const moduleBodyEl = document.getElementById("module-body");
+    const moduleTitleTextEl = document.getElementById("module-title-text");
+    const moduleIconEl = document.getElementById("module-icon");
+
+    function renderDashboardModule() {
+      moduleTitleTextEl.textContent = "Dashboard general";
+      moduleIconEl.textContent = "📊";
+
+      moduleBodyEl.innerHTML = `
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">📈</div>
+                  Rendimiento mensual
+                </div>
+                <div class="card-subtitle">
+                  Comparativa de ingresos y nuevos clientes respecto al mes anterior.
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-placeholder">
+                Gráfico simulado – ideal para conectar luego con librerías como Chart.js o Power BI.
+              </div>
+              <div class="helper-text" style="margin-top:6px;">
+                Ingresos este mes: <strong>$${state.analytics.revenueThisMonth.toLocaleString()}</strong> ·
+                Mes anterior: <strong>$${state.analytics.revenueLastMonth.toLocaleString()}</strong> ·
+                Nuevos clientes: <strong>${state.analytics.newClientsThisMonth}</strong>.
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">🧠</div>
+                  Insights rápidos
+                </div>
+                <div class="card-subtitle">
+                  Recomendaciones generadas a partir de tus datos de demo.
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Prioriza clientes de alto valor</div>
+                    <div class="timeline-meta">
+                      Tienes ${state.clients.length} clientes activos; enfócate en los de mayor valor para aumentar ingresos.
+                    </div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Revisa stock crítico</div>
+                    <div class="timeline-meta">
+                      Hay ${state.inventory.filter((i) => i.stock < i.minStock).length} productos por debajo del mínimo.
+                      Considera ajustar compras o servicios.
+                    </div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Tareas clave del día</div>
+                    <div class="timeline-meta">
+                      ${state.tasks.filter((t) => t.status === "Pendiente").length} tareas pendientes.
+                      Completa al menos las de prioridad <strong>Alta</strong>.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCrmModule() {
+      moduleTitleTextEl.textContent = "Clientes (CRM)";
+      moduleIconEl.textContent = "👥";
+
+      const rows = state.clients
+        .map(
+          (c) => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.segment}</td>
+          <td>${c.email}</td>
+          <td>${c.phone}</td>
+          <td>
+            <span class="badge ${
+              c.status === "Activo"
+                ? "badge-success"
+                : c.status === "En riesgo"
+                ? "badge-warning"
+                : "badge-danger"
+            }">${c.status}</span>
+          </td>
+          <td>$${c.value.toLocaleString()}</td>
+        </tr>
+      `
+        )
+        .join("");
+
+      moduleBodyEl.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Nombre del cliente</label>
+            <input class="form-input" id="crm-name" placeholder="Ej. MultidigitalCR" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Segmento</label>
+            <input class="form-input" id="crm-segment" placeholder="Ej. Tecnología, Servicios..." />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Correo</label>
+            <input class="form-input" id="crm-email" placeholder="correo@cliente.com" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Teléfono</label>
+            <input class="form-input" id="crm-phone" placeholder="+506 ..." />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="crm-status">
+              <option value="Activo">Activo</option>
+              <option value="En riesgo">En riesgo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Valor estimado (USD)</label>
+            <input class="form-input" id="crm-value" type="number" min="0" step="100" placeholder="10000" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="crm-add">
+            <span class="btn-icon">➕</span>
+            <span>Agregar cliente</span>
+          </button>
+          <span class="helper-text">Los clientes se guardan en localStorage y actualizan el dashboard.</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Segmento</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="6">No hay clientes registrados aún.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("crm-add").addEventListener("click", () => {
+        const name = document.getElementById("crm-name").value.trim();
+        const segment = document.getElementById("crm-segment").value.trim();
+        const email = document.getElementById("crm-email").value.trim();
+        const phone = document.getElementById("crm-phone").value.trim();
+        const status = document.getElementById("crm-status").value;
+        const value = parseFloat(document.getElementById("crm-value").value || "0");
+
+        if (!name || !email) {
+          showToast("Nombre y correo son obligatorios para crear un cliente.");
+          return;
+        }
+
+        const newClient = {
+          id: Date.now(),
+          name,
+          segment: segment || "Sin segmento",
+          email,
+          phone: phone || "N/D",
+          status,
+          value: isNaN(value) ? 0 : value,
+        };
+
+        state.clients.push(newClient);
+        state.analytics.newClientsThisMonth += 1;
+        saveData(state);
+        updateMetrics();
+        showToast("Cliente agregado correctamente.");
+        renderCrmModule();
+      });
+    }
+
+    function renderProjectsModule() {
+      moduleTitleTextEl.textContent = "Proyectos";
+      moduleIconEl.textContent = "📁";
+
+      const rows = state.projects
+        .map(
+          (p) => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.client}</td>
+          <td>
+            <span class="badge ${
+              p.status === "En curso"
+                ? "badge-info"
+                : p.status === "Planificado"
+                ? "badge-warning"
+                : "badge-success"
+            }">${p.status}</span>
+          </td>
+          <td>$${p.budget.toLocaleString()}</td>
+          <td>${p.progress}%</td>
+        </tr>
+      `
+        )
+        .join("");
+
+      moduleBodyEl.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Nombre del proyecto</label>
+            <input class="form-input" id="proj-name" placeholder="Ej. Implementación ERP" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Cliente</label>
+            <input class="form-input" id="proj-client" placeholder="Ej. MultidigitalCR" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="proj-status">
+              <option value="En curso">En curso</option>
+              <option value="Planificado">Planificado</option>
+              <option value="Finalizado">Finalizado</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Presupuesto (USD)</label>
+            <input class="form-input" id="proj-budget" type="number" min="0" step="500" placeholder="5000" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Progreso (%)</label>
+            <input class="form-input" id="proj-progress" type="number" min="0" max="100" step="5" placeholder="10" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="proj-add">
+            <span class="btn-icon">➕</span>
+            <span>Agregar proyecto</span>
+          </button>
+          <span class="helper-text">Los proyectos alimentan el dashboard y tus insights.</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Proyecto</th>
+              <th>Cliente</th>
+              <th>Estado</th>
+              <th>Presupuesto</th>
+              <th>Progreso</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="5">No hay proyectos registrados aún.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("proj-add").addEventListener("click", () => {
+        const name = document.getElementById("proj-name").value.trim();
+        const client = document.getElementById("proj-client").value.trim();
+        const status = document.getElementById("proj-status").value;
+        const budget = parseFloat(document.getElementById("proj-budget").value || "0");
+        const progress = parseInt(document.getElementById("proj-progress").value || "0", 10);
+
+        if (!name || !client) {
+          showToast("Nombre de proyecto y cliente son obligatorios.");
+          return;
+        }
+
+        const newProject = {
+          id: Date.now(),
+          name,
+          client,
+          status,
+          budget: isNaN(budget) ? 0 : budget,
+          progress: isNaN(progress) ? 0 : Math.max(0, Math.min(100, progress)),
+        };
+
+        state.projects.push(newProject);
+        saveData(state);
+        updateMetrics();
+        showToast("Proyecto agregado correctamente.");
+        renderProjectsModule();
+      });
+    }
+
+    function renderInventoryModule() {
+      moduleTitleTextEl.textContent = "Inventario";
+      moduleIconEl.textContent = "📦";
+
+      const rows = state.inventory
+        .map(
+          (i) => `
+        <tr>
+          <td>${i.name}</td>
+          <td>${i.sku}</td>
+          <td>${i.stock}</td>
+          <td>${i.minStock}</td>
+          <td>
+            <span class="badge ${
+              i.stock < i.minStock ? "badge-danger" : "badge-success"
+            }">${i.stock < i.minStock ? "Crítico" : "OK"}</span>
+          </td>
+        </tr>
+      `
+        )
+        .join("");
+
+      moduleBodyEl.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Nombre del producto/servicio</label>
+            <input class="form-input" id="inv-name" placeholder="Ej. Licencia ERP Nova365" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">SKU / Código</label>
+            <input class="form-input" id="inv-sku" placeholder="ERP-NOVA-001" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Stock actual</label>
+            <input class="form-input" id="inv-stock" type="number" min="0" step="1" placeholder="10" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Stock mínimo</label>
+            <input class="form-input" id="inv-min" type="number" min="0" step="1" placeholder="5" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="inv-add">
+            <span class="btn-icon">➕</span>
+            <span>Agregar ítem</span>
+          </button>
+          <span class="helper-text">Controla servicios, licencias o productos críticos para tu operación.</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>SKU</th>
+              <th>Stock</th>
+              <th>Mínimo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="5">No hay ítems registrados aún.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("inv-add").addEventListener("click", () => {
+        const name = document.getElementById("inv-name").value.trim();
+        const sku = document.getElementById("inv-sku").value.trim();
+        const stock = parseInt(document.getElementById("inv-stock").value || "0", 10);
+        const minStock = parseInt(document.getElementById("inv-min").value || "0", 10);
+
+        if (!name || !sku) {
+          showToast("Nombre y SKU son obligatorios.");
+          return;
+        }
+
+        const newItem = {
+          id: Date.now(),
+          name,
+          sku,
+          stock: isNaN(stock) ? 0 : stock,
+          minStock: isNaN(minStock) ? 0 : minStock,
+          status: stock < minStock ? "Crítico" : "OK",
+        };
+
+        state.inventory.push(newItem);
+        saveData(state);
+        updateMetrics();
+        showToast("Ítem de inventario agregado correctamente.");
+        renderInventoryModule();
+      });
+    }
+
+    function renderTasksModule() {
+      moduleTitleTextEl.textContent = "Tareas";
+      moduleIconEl.textContent = "✅";
+
+      const rows = state.tasks
+        .map(
+          (t) => `
+        <tr>
+          <td>${t.title}</td>
+          <td>${t.module}</td>
+          <td>${t.dueDate}</td>
+          <td>
+            <span class="badge ${
+              t.priority === "Alta"
+                ? "badge-danger"
+                : t.priority === "Media"
+                ? "badge-warning"
+                : "badge-success"
+            }">${t.priority}</span>
+          </td>
+          <td>
+            <span class="badge ${
+              t.status === "Pendiente" ? "badge-info" : "badge-success"
+            }">${t.status}</span>
+          </td>
+        </tr>
+      `
+        )
+        .join("");
+
+      moduleBodyEl.innerHTML = `
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Título de la tarea</label>
+            <input class="form-input" id="task-title" placeholder="Ej. Revisar flujo contable" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Módulo relacionado</label>
+            <select class="form-select" id="task-module">
+              <option value="CRM">CRM</option>
+              <option value="Proyectos">Proyectos</option>
+              <option value="Inventario">Inventario</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Fecha límite</label>
+            <input class="form-input" id="task-date" type="date" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" id="task-priority">
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="task-add">
+            <span class="btn-icon">➕</span>
+            <span>Agregar tarea</span>
+          </button>
+          <span class="helper-text">Usa este módulo como tu mini gestor de tareas de negocio.</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Tarea</th>
+              <th>Módulo</th>
+              <th>Fecha límite</th>
+              <th>Prioridad</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="5">No hay tareas registradas aún.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("task-add").addEventListener("click", () => {
+        const title = document.getElementById("task-title").value.trim();
+        const module = document.getElementById("task-module").value;
+        const dueDate =
+          document.getElementById("task-date").value ||
+          new Date().toISOString().slice(0, 10);
+        const priority = document.getElementById("task-priority").value;
+
+        if (!title) {
+          showToast("El título de la tarea es obligatorio.");
+          return;
+        }
+
+        const newTask = {
+          id: Date.now(),
+          title,
+          module,
+          dueDate,
+          priority,
+          status: "Pendiente",
+        };
+
+        state.tasks.push(newTask);
+        saveData(state);
+        updateMetrics();
+        showToast("Tarea agregada correctamente.");
+        renderTasksModule();
+      });
+    }
+
+    function renderAnalyticsModule() {
+      moduleTitleTextEl.textContent = "Analytics";
+      moduleIconEl.textContent = "📈";
+
+      const growth =
+        state.analytics.revenueLastMonth === 0
+          ? 100
+          : ((state.analytics.revenueThisMonth - state.analytics.revenueLastMonth) /
+              state.analytics.revenueLastMonth) *
+            100;
+
+      moduleBodyEl.innerHTML = `
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">📊</div>
+                  Resumen financiero
+                </div>
+                <div class="card-subtitle">
+                  Datos de demo listos para conectar con herramientas externas.
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Ingresos este mes</div>
+                  <div class="metric-value">$${state.analytics.revenueThisMonth.toLocaleString()}</div>
+                  <div class="metric-trend up">
+                    <span>▲</span><span>${growth.toFixed(1)}% vs mes anterior</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Ingresos mes anterior</div>
+                  <div class="metric-value">$${state.analytics.revenueLastMonth.toLocaleString()}</div>
+                  <div class="metric-trend">
+                    <span>📅</span><span>Base de comparación</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Nuevos clientes</div>
+                  <div class="metric-value">${state.analytics.newClientsThisMonth}</div>
+                  <div class="metric-trend up">
+                    <span>▲</span><span>Objetivo: +4/mes</span>
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-bg"></div>
+                  <div class="metric-label">Clientes totales</div>
+                  <div class="metric-value">${state.clients.length}</div>
+                  <div class="metric-trend">
+                    <span>👥</span><span>Base de CRM</span>
+                  </div>
+                </div>
+              </div>
+              <div class="helper-text" style="margin-top:6px;">
+                Este módulo está pensado para que luego conectes con APIs, BI o exportes datos a Excel/Power BI.
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <div class="card-title-icon">🧩</div>
+                  Mapa de módulos
+                </div>
+                <div class="card-subtitle">
+                  Cómo se relacionan CRM, proyectos, inventario y tareas en tu flujo de negocio.
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">CRM → Proyectos</div>
+                    <div class="timeline-meta">
+                      Los clientes de alto valor deberían tener proyectos activos asociados. Revisa que no haya clientes sin proyectos.
+                    </div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Proyectos → Inventario</div>
+                    <div class="timeline-meta">
+                      Cada proyecto puede consumir servicios o licencias. Usa inventario para controlar capacidad.
+                    </div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Inventario → Tareas</div>
+                    <div class="timeline-meta">
+                      Cuando el stock es crítico, genera tareas automáticas de revisión o compra (idea para futuras automatizaciones).
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Navigation ---
+    const navButtons = document.querySelectorAll(".nav-button");
+    const quickChips = document.querySelectorAll(".chip");
+
+    function setActiveModule(module) {
+      navButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.module === module);
+      });
+
+      switch (module) {
+        case "dashboard":
+          renderDashboardModule();
+          break;
+        case "crm":
+          renderCrmModule();
+          break;
+        case "projects":
+          renderProjectsModule();
+          break;
+        case "inventory":
+          renderInventoryModule();
+          break;
+        case "tasks":
+          renderTasksModule();
+          break;
+        case "analytics":
+          renderAnalyticsModule();
+          break;
+        default:
+          renderDashboardModule();
+      }
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const module = btn.dataset.module;
+        setActiveModule(module);
+      });
+    });
+
+    quickChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const module = chip.dataset.module;
+        setActiveModule(module);
+        showToast(`Abriendo módulo ${module} para crear un nuevo registro.`);
+      });
+    });
+
+    // --- Module help ---
+    document.getElementById("btn-module-help").addEventListener("click", () => {
+      const currentTitle = moduleTitleTextEl.textContent;
+      showToast(`Ayuda rápida: estás en el módulo "${currentTitle}". Completa el formulario y guarda para ver el efecto en el dashboard.`);
+    });
+
+    // --- Export & reset ---
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nova365-demo-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Datos exportados como JSON.");
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres resetear los datos de demo?")) return;
+      state = structuredClone(defaultData);
+      saveData(state);
+      updateMetrics();
+      setActiveModule("dashboard");
+      showToast("Datos de demo reseteados.");
+    });
+
+    // --- Init ---
+    updateMetrics();
+    setActiveModule("dashboard");
+  </script>
+</body>
+</html>
